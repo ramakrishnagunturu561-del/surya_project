@@ -296,12 +296,23 @@
   function initBackToTop() {
     var btns = document.querySelectorAll('.glocore-back-to-top');
     if (!btns.length) { return; }
+    var pageEl = document.getElementById('page');
+
+    function getScrollY() {
+      return Math.max(
+        window.pageYOffset || 0,
+        window.scrollY || 0,
+        document.documentElement ? document.documentElement.scrollTop : 0,
+        document.body ? document.body.scrollTop : 0,
+        pageEl ? pageEl.scrollTop : 0
+      );
+    }
 
     function updateVisibility() {
-      var y = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      var y = getScrollY();
       Array.prototype.forEach.call(btns, function (btn) {
         btn.classList.remove('glocore-fade-out');
-        if (y > 200) {
+        if (y > 120) {
           btn.classList.add('spes-btt-show', 'glocore-is-visible');
         } else {
           btn.classList.remove('spes-btt-show');
@@ -309,22 +320,46 @@
       });
     }
 
+    function scrollAllToTop() {
+      try {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        window.scrollTo(0, 0);
+      }
+      if (document.scrollingElement) {
+        try {
+          document.scrollingElement.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err2) {
+          document.scrollingElement.scrollTop = 0;
+        }
+      }
+      if (document.documentElement) { document.documentElement.scrollTop = 0; }
+      if (document.body) { document.body.scrollTop = 0; }
+      if (pageEl) {
+        try {
+          pageEl.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err3) {
+          pageEl.scrollTop = 0;
+        }
+      }
+    }
+
     Array.prototype.forEach.call(btns, function (btn) {
       btn.addEventListener('click', function (e) {
         e.preventDefault();
         e.stopPropagation();
-        try {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        } catch (err) {
-          window.scrollTo(0, 0);
-        }
-        if (document.scrollingElement) {
-          document.scrollingElement.scrollTop = 0;
-        }
+        scrollAllToTop();
       });
     });
 
     window.addEventListener('scroll', updateVisibility, { passive: true });
+    document.addEventListener('scroll', updateVisibility, { passive: true, capture: true });
+    if (document.body) {
+      document.body.addEventListener('scroll', updateVisibility, { passive: true });
+    }
+    if (pageEl) {
+      pageEl.addEventListener('scroll', updateVisibility, { passive: true });
+    }
     updateVisibility();
   }
 
